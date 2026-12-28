@@ -1,0 +1,61 @@
+import { useState } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { api, Report } from "../api";
+import { useAsync, useSessionState } from "../hooks";
+import { ErrorBox, Spinner } from "../components/ui";
+import { emptyIntake } from "./Intake";
+import Analysing from "../components/Analysing";
+
+export default function Assess() {
+  const navigate = useNavigate();
+  const [intake] = useSessionState("intake", emptyIntake);
+  const [answers, setAnswers] = useSessionState<Record<string, number>>("answers", {});
+  const [index, setIndex] = useSessionState("index", 0);
+  const [, setReport] = useSessionState<Report | null>("report", null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const { data: questions, loading, error: loadError, retry } = useAsync(api.questions);
+
+  if (!intake.parent_consent || !intake.school_name) return <Navigate to="/" replace />;
+  if (loading) return <Spinner />;
+  if (!questions) return <ErrorBox message={loadError ?? "No questions found."} onRetry={retry} />;
+
+  if (sending) return <Analysing />;
+
+  const q = questions[Math.min(index, questions.length - 1)];
+  const last = index === questions.length - 1;
+  const chosen = answers[q.id];
+
+  async function finish() {
+    setSending(true); setError("");
+    try {
+      const report = await api.assess({ ...intake, target_stream: intake.mode === "decided" ? intake.target_stream : null, answers });
+      sessionStorage.setItem("report", JSON.stringify(report));
+      setReport(report);
+      ["answers", "index"].forEach(k => sessionStorage.removeItem(k));
+      navigate(`/results/${report.assessment_id}`);
+    } catch (e) { setError((e as Error).message); setSending(false); }
+  }
+
+  return (
+    <div className="narrow">
+      <p className="mb-1" aria-live="polite">Question {index + 1} of {questions.length}</p>
+      <div className="progress mb-4" aria-hidden="true"><div className="progress-bar" style={{ width: `${((index + 1) / questions.length) * 100}%` }} /></div>
+      <fieldset className="panel">
+        <legend className="h4 mb-3">{q.text}</legend>
+        {q.options.map((option, i) => (
+          <div key={`${q.id}-${i}`}>
+            <input type="radio" className="btn-check" name={q.id} id={`${q.id}-${i}`} checked={chosen === i} onChange={() => setAnswers(a => ({ ...a, [q.id]: i }))} />
+            <label className="btn btn-outline-primary w-100 text-start mb-2 p-3" htmlFor={`${q.id}-${i}`}>{option}</label>
+          </div>))}
+      </fieldset>
+      {error && <div className="mt-3"><ErrorBox message={error} /></div>}
+      <div className="d-flex justify-content-between mt-3">
+        <button className="btn btn-outline-secondary" onClick={() => (index ? setIndex(index - 1) : navigate("/"))}>Back</button>
+        <button className="btn btn-primary px-4" disabled={chosen === undefined || sending} onClick={last ? finish : () => setIndex(index + 1)}>
+          {sending ? "Preparing…" : last ? "See my results" : "Next"}
+        </button>
+      </div>
+    </div>
+  );
+}
