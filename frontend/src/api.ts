@@ -35,7 +35,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   } catch {
     throw new Error("Can't reach the server. Check your connection and try again.");
   }
-  if (!res.ok) throw new Error(res.status === 401 ? "That admin key is incorrect." : `The request failed (error ${res.status}). Try again.`);
+  if (!res.ok) throw new Error(res.status === 401 ? "That admin key is incorrect." : res.status === 403 ? "The security check failed. Complete it again and retry." : res.status === 429 ? "Too many requests from your network. Wait a minute and try again." : `The request failed (error ${res.status}). Try again.`);
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
@@ -43,7 +43,8 @@ export const api = {
   open: () => request<void>("/api/open", { method: "POST" }),
   publicStats: () => request<{ total_assessed: number }>("/api/stats/public"),
   questions: () => request<Question[]>("/api/questions"),
-  assess: (body: Intake & { answers: Record<string, number> }) => request<Report>("/api/assess", { method: "POST", body: JSON.stringify(body) }),
+  assess: (body: Intake & { answers: Record<string, number>; request_id: string | null }, token: string) => request<Report>("/api/assess", { method: "POST", body: JSON.stringify(body), headers: { "CF-Turnstile-Response": token } }),
   feedback: (id: string, body: object) => request<void>(`/api/assess/${id}/feedback`, { method: "PATCH", body: JSON.stringify(body) }),
+  remove: (id: string) => request<void>(`/api/assess/${id}`, { method: "DELETE" }),
   admin: (key: string) => request<AdminStats>("/api/admin/stats", { headers: { "X-Admin-Key": key } }),
 };

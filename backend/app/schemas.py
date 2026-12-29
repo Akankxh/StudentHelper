@@ -1,5 +1,6 @@
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from uuid import UUID
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Stream = Literal["PCM", "PCB"]
 
@@ -15,6 +16,13 @@ class AssessRequest(BaseModel):
     clarity_before: int = Field(ge=1, le=5)
     utm_campaign: str | None = Field(default=None, max_length=80)
     answers: dict[str, int] = Field(max_length=20)
+
+    request_id: UUID | None = None
+
+    @field_validator("school_name", "city", "utm_campaign", mode="before")
+    @classmethod
+    def clean_text(cls, v):  # Postgres rejects NUL bytes; extra spaces would split one school into two
+        return " ".join(v.replace("\x00", "").split()) if isinstance(v, str) else v
 
     @model_validator(mode="after")
     def decided_needs_target(self):

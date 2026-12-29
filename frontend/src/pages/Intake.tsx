@@ -1,7 +1,7 @@
 import { FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, Intake as Data, STREAMS, Stream } from "../api";
-import { useAsync, useSessionState } from "../hooks";
+import { useSessionState } from "../hooks";
 
 export const emptyIntake: Data = { school_name: "", city: "Chennai", mode: "undecided", target_stream: null,
   parent_preferred_stream: null, parent_consent: false, clarity_before: 3, utm_campaign: null };
@@ -16,12 +16,17 @@ function StreamSelect({ id, label, value, onChange, required }: { id: string; la
   </div>);
 }
 
+const FEATURES = [
+  ["Your stream fit", "See how PCM and PCB compare, and why.", "M4 20V10M12 20V4M20 20v-7"],
+  ["AI-era careers", "Explore degrees, entrance exams and roles that may grow.", "M4 8h16v11H4zM9 8V5h6v3"],
+  ["A summer plan", "Try small experiments before you decide.", "M9 3h6M10 3v6l-5 10a1 1 0 001 2h12a1 1 0 001-2L14 9V3"],
+] as const;
+
 export default function Intake() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [name, setName] = useSessionState("name", "");
   const [form, setForm] = useSessionState<Data>("intake", emptyIntake);
-  const { data } = useAsync(api.publicStats);
   const set = <K extends keyof Data>(k: K, v: Data[K]) => setForm(f => ({ ...f, [k]: v }));
 
   function submit(e: FormEvent) {
@@ -31,13 +36,18 @@ export default function Intake() {
   }
 
   return (
-    <div className="row g-4 g-lg-5">
-      <div className="col-lg-5">
-        <h1 className="display-6">PCM or PCB? Test both before you choose</h1>
-        <p className="lead">13 questions for Class 10 CBSE students, including short physics and biology problems. Compare both science streams, their entrance exams and what to try this summer.</p>
-        {!!data?.total_assessed && <p className="text-secondary">Assessments completed so far: {data.total_assessed}</p>}
-      </div>
-      <div className="col-lg-7">
+    <>
+      <section className="hero">
+        <span className="pill">For Class 10 CBSE students</span>
+        <h1>Find the science stream that <span>fits you</span></h1>
+        <p>Compare PCM and PCB with a short quiz, then explore entrance exams, careers in the age of AI and things to try this summer.</p>
+        <div className="stats">
+          <div><b>13</b>Questions</div>
+          <div><b>2</b>Streams compared</div>
+          <div><b>4</b>Areas checked</div>
+        </div>
+      </section>
+      <div className="float-card" id="start">
         <form className="panel" onSubmit={submit}>
           <fieldset className="mb-3">
             <legend className="fs-6 fw-semibold">Where are you right now?</legend>
@@ -65,10 +75,21 @@ export default function Intake() {
           <div className="form-check my-3">
             <input id="consent" type="checkbox" className="form-check-input" required checked={form.parent_consent} onChange={e => set("parent_consent", e.target.checked)} />
             <label htmlFor="consent" className="form-check-label">My parent or guardian agrees to my taking this. My school, city and results are saved; my name and answers are not. An AI service receives my quiz answers, scores, stream choice and parent preference, without my name or school.</label>
+            <div><a href="/privacy" target="_blank" rel="noopener">Read the privacy page</a></div>
           </div>
           <button className="btn btn-primary btn-lg w-100">Start the assessment</button>
         </form>
       </div>
-    </div>
+      <section className="mt-5">
+        <h2 className="h3 mb-4">What you’ll get</h2>
+        <div className="row g-3">
+          {FEATURES.map(([title, text, icon]) => (
+            <div className="col-md-4" key={title}><div className="panel feature">
+              <span className="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg></span>
+              <h3 className="h5">{title}</h3><p className="mb-0">{text}</p>
+            </div></div>))}
+        </div>
+      </section>
+    </>
   );
 }

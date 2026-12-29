@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from app import schemas
 from app.api.deps import Repo, require_admin
+from app.captcha import require_captcha
 from app.questions import QUESTIONS
 from app.services.advisor import advise, student_context
 from app.services.scoring import score
@@ -14,7 +15,7 @@ def list_questions():
     return [{"id": f"q{i}", "block": b, "text": t, "options": [o[0] for o in opts]}
             for i, (b, t, opts) in enumerate(QUESTIONS, 1)]
 
-@router.post("/assess", response_model=schemas.Report, status_code=201)
+@router.post("/assess", response_model=schemas.Report, status_code=201, dependencies=[Depends(require_captcha)])
 async def create_assessment(req: schemas.AssessRequest, repo: Repo, request: Request):
     try:
         report = score(req)
@@ -25,7 +26,10 @@ async def create_assessment(req: schemas.AssessRequest, repo: Repo, request: Req
     doc |= {"clarity_after": None, "pdf_downloaded": False, "whatsapp_shared": False,
             "created_at": datetime.now(timezone.utc)}
     aid = await repo.create(doc)
-    ai = await advise(request.app.state.advisor, report, student_context(req))
+    state = request.app.state
+    ai = None
+    if state.advisor and await state.limiter.under_daily_cap("llm", state.llm_daily_cap):
+        ai = await advise(state.advisor, report, student_context(req))
     return {"assessment_id": aid, **report, "ai": ai}
 
 @router.patch("/assess/{assessment_id}/feedback", status_code=204)
@@ -34,6 +38,13 @@ async def add_feedback(assessment_id: str, feedback: schemas.Feedback, repo: Rep
     if not data:
         raise HTTPException(422, "No feedback fields provided")
     if not await repo.update(assessment_id, data):
+        raise HTTPException(404, "Assessment not found")
+    return Response(status_code=204)
+
+@router.delete("/assess/{assessment_id}", status_code=204)
+async def delete_assessment(assessment_id: str, repo: Repo):
+    # The random id is only known to the browser that took the quiz.
+    if not await repo.delete(assessment_id):
         raise HTTPException(404, "Assessment not found")
     return Response(status_code=204)
 

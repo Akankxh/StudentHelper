@@ -1,3 +1,4 @@
+import fakeredis
 import pytest
 from fastapi.testclient import TestClient
 from app.config import get_settings
@@ -9,9 +10,12 @@ ADMIN = {"X-Admin-Key": "test-key"}
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)  # tests must never touch the real database
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.setenv("ADMIN_KEY", "test-key")
+    monkeypatch.delenv("TURNSTILE_SECRET_KEY", raising=False)
+    monkeypatch.setenv("REDIS_URL", "redis://fake")
+    monkeypatch.setattr("app.ratelimit.connect", lambda url: fakeredis.FakeAsyncRedis(server=fakeredis.FakeServer()))
     get_settings.cache_clear()
     with TestClient(create_app()) as c:
         yield c
@@ -41,3 +45,28 @@ def test_warns_when_neither_science_stream_fits(client):
     last = {q["id"]: len(q["options"]) - 1 for q in client.get("/api/questions").json()}
     report = client.post("/api/assess", json=BODY | {"answers": last}).json()
     assert any("Neither PCM nor PCB" in w for w in report["watch_outs"])
+
+def test_retry_is_counted_once(client):
+    body = BODY | {"request_id": "3f1c2a9e-8f55-4a53-9a43-0d4f4f0f8a11"}
+    first, second = (client.post("/api/assess", json=body).json() for _ in range(2))
+    assert first["assessment_id"] == second["assessment_id"]
+    assert client.get("/api/stats/public").json()["total_assessed"] == 1
+
+def test_rejects_blank_school(client):
+    assert client.post("/api/assess", json=BODY | {"school_name": "  \x00 "}).status_code == 422
+
+def test_delete_my_data(client):
+    aid = client.post("/api/assess", json=BODY).json()["assessment_id"]
+    assert client.delete(f"/api/assess/{aid}").status_code == 204
+    assert client.delete(f"/api/assess/{aid}").status_code == 404
+
+def test_admin_guessing_is_limited(client):
+    codes = [client.get("/api/admin/stats").status_code for _ in range(11)]
+    assert codes[-1] == 429 and 429 not in codes[:-1]
+
+def test_large_body_rejected(client):
+    assert client.post("/api/assess", content=b"x" * 20_000).status_code == 413
+
+def test_captcha_token_required(client):
+    client.app.state.turnstile_secret = "secret"
+    assert client.post("/api/assess", json=BODY).status_code == 403

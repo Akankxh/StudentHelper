@@ -11,19 +11,22 @@ export default function Results() {
   const [name] = useSessionState("name", "");
   const [rating, setRating] = useSessionState(`rating-${id}`, 0);
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
 
   if (!report || report.assessment_id !== id)
     return <div className="narrow panel"><h1 className="h4">This report isn’t available here</h1><p>Reports are kept only in the browser tab where you took the assessment.</p><Link to="/" className="btn btn-primary">Start an assessment</Link></div>;
 
   const { top_stream: top, runner_up_stream: second, scores, alignment } = report;
   const send = (body: object) => api.feedback(report.assessment_id, body).then(() => setError("")).catch((e: Error) => setError(e.message));
-  const share = `My top stream match is ${STREAMS[top]} (${scores[top]}%). Try it: ${location.origin}/?utm_campaign=whatsapp_share`;
+  const share = `My top stream match is ${STREAMS[top]} (${scores[top]}%) on FuturePath. Try it: ${location.origin}/?utm_campaign=whatsapp_share`;
   const others = (Object.keys(scores) as Stream[]).filter(s => s !== top && s !== second).sort((a, b) => scores[b] - scores[a]);
 
   return (
     <article>
+      <header className="result-hero">
       <h1>{name ? `${name}, your` : "Your"} best fit is {STREAMS[top]}</h1>
-      <p className="text-secondary">{report.note}</p>
+      <p className="mb-0">{report.note}</p>
+      </header>
       <div className="row g-4">
         <section className="col-md-6"><div className="panel h-100"><h2 className="h5">How the streams compare</h2>
           <FitBar stream={top} value={scores[top]} strong /><FitBar stream={second} value={scores[second]} strong />
@@ -62,6 +65,10 @@ export default function Results() {
           <button className="btn btn-primary" onClick={() => { send({ pdf_downloaded: true }); window.print(); }}>Save as PDF</button>
           <a className="btn btn-success" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(share)}`} onClick={() => send({ whatsapp_shared: true })}>Share on WhatsApp</a>
           <Link to="/" className="btn btn-link">Start again</Link>
+          <button className={`btn ${confirming ? "btn-danger" : "btn-link text-danger"}`}
+            onClick={() => confirming
+              ? api.remove(report.assessment_id).then(() => { sessionStorage.clear(); location.assign("/"); }).catch((e: Error) => setError(e.message))
+              : setConfirming(true)}>{confirming ? "Tap again to delete permanently" : "Delete my data"}</button>
         </div>
       </div>
     </article>
