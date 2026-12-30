@@ -38,13 +38,17 @@ export default function Intake() {
   return (
     <>
       <section className="hero">
+        <span className="ai-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" /></svg>
+          Powered by AI
+        </span>{" "}
         <span className="pill">For Class 10 CBSE students</span>
         <h1>Find the science stream that <span>fits you</span></h1>
         <p>Compare PCM and PCB with a short quiz, then explore entrance exams, careers in the age of AI and things to try this summer.</p>
         <div className="stats">
-          <div><b>13</b>Questions</div>
+          <div><b>26</b>Questions</div>
           <div><b>2</b>Streams compared</div>
-          <div><b>4</b>Areas checked</div>
+          <div><b>3</b>Areas checked</div>
         </div>
       </section>
       <div className="float-card" id="start">

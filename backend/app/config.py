@@ -10,11 +10,13 @@ class Settings(BaseSettings):
     database_url: SecretStr = SecretStr("")
     db_ssl: str = "require"
     trusted_proxy_hops: int | None = None  # unset: 1 in production, 0 locally
-    llm_daily_cap: int = 500
+    llm_daily_cap: int = 70  # fits Groq's free daily tokens
+    ai_review: bool = False  # a second AI call that checks each draft; costs free quota
     redis_url: SecretStr = SecretStr("")
     turnstile_secret_key: SecretStr = SecretStr("")
     groq_api_key: SecretStr = SecretStr("")
     groq_model: str = "openai/gpt-oss-120b"
+    groq_fallback_model: str = "openai/gpt-oss-20b"  # empty turns fallback off
     youtube_api_key: SecretStr = SecretStr("")
     tavily_api_key: SecretStr = SecretStr("")
 

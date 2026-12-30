@@ -18,7 +18,7 @@ class State(TypedDict, total=False):
     drafts: int
     result: dict | None
 
-def build_graph(llm: LLM, search):
+def build_graph(llm: LLM, search, ai_review: bool = True):
     async def research(state: State):
         found = await search(state["evidence"]["top_stream"])
         return {"resources": found["links"], "exam_sources": found["exam_sources"]}
@@ -32,8 +32,12 @@ def build_graph(llm: LLM, search):
     async def review(state: State):
         ev, draft = state["evidence"], state["draft"]
         issues = check(draft, (ev["top_stream"], ev["runner_up_stream"]), state["exam_sources"])
-        verdict = (Review(approved=False, issues=issues) if issues else
-                   await llm(Review, REVIEW, json.dumps({"evidence": ev, "draft": draft.model_dump()})))
+        if issues:
+            verdict = Review(approved=False, issues=issues)
+        elif ai_review:
+            verdict = await llm(Review, REVIEW, json.dumps({"evidence": ev, "draft": draft.model_dump()}))
+        else:  # the checks in code still apply
+            verdict = Review(approved=True, issues=[])
         if not verdict.approved:
             log.warning("Draft rejected: %s", verdict.issues)
         return {"review": verdict}

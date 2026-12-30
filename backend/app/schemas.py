@@ -15,7 +15,7 @@ class AssessRequest(BaseModel):
     parent_consent: Literal[True]
     clarity_before: int = Field(ge=1, le=5)
     utm_campaign: str | None = Field(default=None, max_length=80)
-    answers: dict[str, int] = Field(max_length=20)
+    answers: dict[str, int] = Field(max_length=40)
 
     request_id: UUID | None = None
 
@@ -74,6 +74,7 @@ class Report(BaseModel):
     scores: dict[Stream, int]
     top_stream: Stream
     runner_up_stream: Stream
+    close: bool
     reasons: list[str]
     watch_outs: list[str]
     roadmaps: dict[Stream, dict]

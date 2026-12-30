@@ -1,5 +1,5 @@
 """External lookups. Queries contain only a stream name, never student data."""
-import asyncio, logging
+import asyncio, logging, time
 from urllib.parse import urlparse
 import httpx
 from app.config import Settings
@@ -57,8 +57,15 @@ async def safely(job) -> list[dict]:
         log.warning("Resource lookup failed: %s", type(exc).__name__)
         return []
 
+CACHE_SECONDS = 86_400  # searches depend only on the stream, so reuse them for a day
+
 def make_search(settings: Settings):
+    cache: dict[str, tuple[float, dict]] = {}
+
     async def search(top: str) -> dict:
+        saved = cache.get(top)
+        if saved and time.monotonic() - saved[0] < CACHE_SECONDS:
+            return saved[1]
         tavily = settings.tavily_api_key.get_secret_value()
         yt = settings.youtube_api_key.get_secret_value()
         empty = lambda: asyncio.sleep(0, result=[])
@@ -69,5 +76,8 @@ def make_search(settings: Settings):
                 news(client, tavily, "PCM") if tavily else empty(),
                 news(client, tavily, "PCB") if tavily else empty(),
                 youtube(client, yt, top) if yt else empty())))
-        return {"links": news_pcm[:2] + news_pcb[:2] + videos, "exam_sources": {"PCM": pcm, "PCB": pcb}}
+        found = {"links": news_pcm[:2] + news_pcb[:2] + videos, "exam_sources": {"PCM": pcm, "PCB": pcb}}
+        if pcm and pcb:  # never cache a failed lookup
+            cache[top] = (time.monotonic(), found)
+        return found
     return search

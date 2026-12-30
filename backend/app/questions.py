@@ -1,87 +1,70 @@
-# Add streams here (plus schemas.Stream and the frontend STREAMS) to expand.
+# Three things measured separately: interest, reasoning and readiness. Not a validated psychometric test.
 STREAMS = ["PCM", "PCB"]
-BLOCK_WEIGHTS = {1: 0.30, 2: 0.25, 3: 0.25, 4: 0.20}
+DIFFICULTY = {}  # item position -> judged difficulty; recalibrate with pilot data
+_ITEMS = []  # (kind, block, text, [(label, points)], interest tags)
 
-# Option = (label, [PCM points, PCB points], reason)
-def o(label, pcm, pcb, reason=""):
-    return (label, [pcm, pcb], reason)
+def interest(kind, activity, *tags):
+    levels = ["Not at all", "A little", "Quite a lot", "Very much"]
+    _ITEMS.append((kind, 1, f"How much would you enjoy this: {activity}?", [(t, i) for i, t in enumerate(levels)], list(tags)))
 
-def felt(block, subject, pcm):
-    levels = [("I enjoyed it and want more", 3), ("It was okay", 1), ("I didn't enjoy it", 0)]
-    return (block, f"How did that {subject} problem feel?",
-            [o(t, v if pcm else 0, 0 if pcm else v, f"Enjoyed a {subject} sample" if v == 3 else "") for t, v in levels])
+def task(kind, difficulty, text, options, answer):  # difficulty: -1 easy, 0 medium, 1+ hard
+    choices = [(t, int(i == answer)) for i, t in enumerate(options)] + [("I’m not sure", 0)]
+    DIFFICULTY[len(_ITEMS)] = difficulty
+    _ITEMS.append((kind, 2, text, choices, []))
 
-QUESTIONS = [
-    # --- BLOCK 1: ACADEMIC BASELINE & CLASS 11 REALITY (0.30) ---
-    (1, "How do you handle multi-step word problems in Class 10 Maths?", [
-        o("I enjoy figuring out the setup myself", 3, 1, "Strong abstract problem-solving"),
-        o("I can solve them once I see a similar example", 2, 2, "Solid procedural maths base"),
-        o("I freeze up or hate them", 0, 0, "High risk for Class 11 Physics & Maths"),
-    ]),
-    (1, "PCB still requires solving tough Physics numericals for NEET. How do you feel about that?", [
-        o("Fine—I'm okay with Physics numericals", 2, 3, "Ready for NEET-level Physics"),
-        o("I'll tolerate it if I get to study Biology", 1, 2, "Willing to push through Physics for Bio"),
-        o("I want to avoid Physics and Maths completely", 0, 0, "Needs non-science stream check"),
-    ]),
-    (1, "When reading a dense NCERT Biology or History chapter, what happens?", [
-        o("I easily absorb details and build mental maps", 1, 3, "High retention for heavy theory"),
-        o("I get bored unless there is a formula or logic to test", 3, 0, "Prefers conceptual rules over memorization"),
-        o("I struggle to stay focused on long text", 1, 0),
-    ]),
+def habit(kind, text, *options):  # listed from most to least ready
+    points = [3, 2, 1, 0]
+    _ITEMS.append((kind, 3, text, list(zip(options, points)), []))
 
-    # --- BLOCK 2: COGNITIVE STYLE & AI-ERA FIT (0.25) ---
-    (2, "You are given a broken gadget or a buggy app. What is your instinct?", [
-        o("Test inputs systematically to find the exact logic flaw", 3, 0, "Diagnostic engineering mindset"),
-        o("Look up how all the internal parts connect as a system", 1, 3, "Systems-biology diagnostic style"),
-        o("Ask someone else to fix it", 0, 0),
-    ]),
-    (2, "In 2032, AI will do routine coding and basic lab analysis. Which human role excites you more?", [
-        o("Designing the algorithms, hardware, or energy systems behind AI", 3, 0, "Drawn to building core tech"),
-        o("Making high-stakes clinical decisions or leading wet-lab research", 0, 3, "Drawn to human-centric science"),
-        o("Managing teams, markets, or policy around these tools", 0, 0, "Signals Commerce/Humanities inclination"),
-    ]),
-    (2, "How do you feel about open-ended problems with no single formula?", [
-        o("Excited—I like deriving an approach from scratch", 3, 1, "Comfortable with JEE-style ambiguity"),
-        o("I prefer clear protocols, classifications, and known cases", 1, 3, "Suited to structured clinical/lab work"),
-    ]),
+interest("pcm", "building a small robot or circuit and fixing it until it works", "building")
+interest("pcb", "finding out how a disease affects the body and how a medicine stops it", "clinical", "research")
+interest("pcm", "working out why a maths rule is always true", "data", "research")
+interest("pcb", "looking after someone unwell and noticing changes in their condition", "clinical")
+interest("pcm", "writing code to do a boring task automatically", "data", "building")
+interest("pcb", "tracking how plants or microbes change over several weeks", "research")
+interest("other", "planning the money and marketing for a small business")
+interest("pcm", "figuring out how an engine, bridge or solar power system works", "systems", "building")
+interest("pcb", "studying how genes, the brain or an ecosystem work together", "systems", "research")
+interest("other", "debating social issues, or writing about law, history or people")
 
-    # --- BLOCK 3: ENTRANCE EXAM & ROI REALITY CHECK (0.25) ---
-    (3, "Class 11 jumps sharply in difficulty. How do you react when you score 45% on a tough test?", [
-        o("I analyze my mistakes and treat it as a puzzle", 3, 3, "Resilient under competitive pressure"),
-        o("I feel stressed, but I'll grind harder", 2, 2, "Workable grit with guidance"),
-        o("It destroys my confidence for weeks", 0, 0, "High burnout risk in JEE/NEET coaching"),
-    ]),
-    (3, "Look at the timeline: Engineering takes 4 years to first job; Medicine takes 5.5 years MBBS + 3 years PG.", [
-        o("I want to build skills and enter industry/research in 4 years", 3, 0, "Aligned with B.Tech/BS timeline"),
-        o("I am patient enough for an 8-10 year medical training arc", 0, 3, "Committed to long medical runway"),
-        o("Both timelines sound exhausting", 0, 0),
-    ]),
-    (3, "What is your backup if you miss a top government seat (IIT/NIT or Govt Medical College)?", [
-        o("Private tech college, skill-based portfolio, or abroad/research", 3, 0, "Flexible PCM career options"),
-        o("Allied health (biotech, pharma, psychology) or abroad", 0, 3, "Realistic PCB backup awareness"),
-        o("I haven't thought past a top rank", 1, 1),
-    ]),
+task("quant", .8, "20 kg of fresh mango slices are 90% water by weight. They are dried until they are 80% water. What do they weigh now?",
+     ["18 kg", "17.8 kg", "16 kg", "10 kg"], 3)
+task("bio", 0, "Before testing whether leaves need light to make starch, a potted plant is kept in the dark for two days. Why?",
+     ["To stop the plant respiring", "To use up the starch already in its leaves", "To help it make more chlorophyll", "To keep its stomata open"], 1)
+task("phys", .4, "A ball is thrown straight up. Ignoring air resistance, what is true at its highest point?",
+     ["Velocity and acceleration are both zero", "Velocity is zero but acceleration is not", "Acceleration is zero but velocity is not", "Acceleration points upwards"], 1)
+task("logic", 1.5, "Claim: “Every seed that was soaked sprouted.” Each card shows soaking on one side and the result on the other. You see: Soaked, Not soaked, Sprouted, Did not sprout. Which must you turn over to test the claim?",
+     ["Soaked only", "Soaked and Sprouted", "Soaked and Did not sprout", "All four cards"], 2)
+task("bio", -.3, "A man loses a finger in an accident. Why will his children not be born with a missing finger?",
+     ["The change did not alter the DNA in his sperm", "Only the mother’s traits are inherited", "A missing finger is a recessive trait", "His DNA repairs itself before he has children"], 0)
+task("quant", 0, "A pipe fills an empty tank in 6 hours. With a leak at the bottom, it takes 8 hours. How long would the leak alone take to empty a full tank?",
+     ["14 hours", "24 hours", "2 hours", "48 hours"], 1)
+task("phys", .2, "A loaded truck and a small car collide head-on. During the collision, which experiences the larger force?",
+     ["The truck", "The car", "Both experience equal force", "Whichever was moving slower"], 2)
+task("bio", .5, "Why can misusing antibiotics make them stop working?",
+     ["The human body becomes immune to the medicine", "Bacteria that survive because they resist it go on to multiply", "Viruses learn to digest the antibiotic", "The medicine weakens with each use"], 1)
+task("phys", .9, "The lower half of a convex lens is covered with black paper. What happens to the image of a distant object?",
+     ["Only the top half is seen", "Only the bottom half is seen", "No image forms", "The whole image is seen, but dimmer"], 3)
+task("bio", .3, "A young shoot normally bends towards light from one side. With its tip covered in foil, it grows straight. What does this best show?",
+     ["The tip is needed to detect the direction of light", "Only the tip can carry out photosynthesis", "Foil stops water reaching the tip", "Shoots grow only when the tip is in light"], 0)
+task("quant", .2, "A painted wooden cube is cut into 125 equal small cubes. How many of them have paint on exactly one face?",
+     ["36", "27", "54", "98"], 2)
+task("logic", .8, "The students with the lowest marks on a test were given a new study app. Their average rose on the next test. Why is this weak evidence that the app works?",
+     ["It isn’t weak: the marks rose", "Very low scorers often do better next time anyway, so a comparison group is needed",
+      "The second test should have been in another subject", "Averages from two tests can never be compared"], 1)
 
-    # --- BLOCK 4: SUBJECT TASTE-TESTS (0.20) ---
-    # Average speed trap: equal distances, so the answer is below the midpoint.
-    (4, "Try it: A car drives up a hill at 40 km/h and returns down the exact same road at 60 km/h. What is its average speed for the whole trip?", [
-        o("50 km/h (exact midpoint)", 0, 0, "Fell for arithmetic mean trap"),
-        o("52 km/h (more than 50)", 0, 0),
-        o("48 km/h (less than 50)", 3, 1, "Beat the average-speed intuition trap"),
-        o("Depends on the length of the hill", 0, 0),
-        o("I'm not sure", 0, 0),
-    ]),
-    felt(4, "physics", True),
-    # Missing comparison group trap.
-    (4, "Try it: Hospital data shows 90% of cyclists who survived a major crash were wearing helmets. What does this prove?", [
-        o("Helmets give a 90% chance of surviving a crash", 0, 0, "Fell for base-rate fallacy"),
-        o("Nothing on its own—we don't know the helmet rate among those who didn't survive", 1, 3, "Spotted missing control-group data"),
-        o("10% of survivors didn't need helmets, so helmets aren't necessary", 0, 0),
-        o("Helmets reduce crash injuries by 90%", 0, 0),
-        o("I'm not sure", 0, 0),
-    ]),
-    felt(4, "biology", False),
-]
+habit("maths", "A Maths problem looks unfamiliar. What do you usually do?",
+      "Try a few approaches of my own", "Solve it after seeing a similar example", "Get stuck unless someone walks me through it", "Skip it")
+habit("theory", "You have a long Biology chapter full of new terms and diagrams.",
+      "I enjoy organising it in my head", "I manage with regular revision", "I struggle to remember it", "I avoid it")
+habit("grit", "You studied hard for a test and scored 45%.",
+      "Find exactly what went wrong and change how I study", "Ask for help and try again", "Study longer in the same way", "Lose confidence for a long while")
+habit("grit", "Science in Classes 11–12 with entrance preparation can mean hours of study after school. How does that sound?",
+      "I can plan for it", "Fine if I like the subjects", "Very hard for me", "I don’t think I can do it")
+
+QUESTIONS = [(block, text, options) for _, block, text, options, _ in _ITEMS]
+KINDS = [item[0] for item in _ITEMS]
+INTEREST_TAGS = {f"q{i}": item[4] for i, item in enumerate(_ITEMS, 1) if item[4]}
 
 
 # subjects (CBSE codes), exams, AI automates, human edge / roles, summer experiments

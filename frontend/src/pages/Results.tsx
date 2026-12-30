@@ -24,7 +24,9 @@ export default function Results() {
   return (
     <article>
       <header className="result-hero">
-      <h1>{name ? `${name}, your` : "Your"} best fit is {STREAMS[top]}</h1>
+      <h1>{name ? `${name}, ` : ""}{scores[top] < 40 ? "neither science stream stands out yet"
+        : report.close ? "PCM and PCB are very close for you"
+        : `your best fit is ${STREAMS[top]}`}</h1>
       <p className="mb-0">{report.note}</p>
       </header>
       <div className="row g-4">

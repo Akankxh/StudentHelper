@@ -15,17 +15,26 @@ export default function Assess() {
   const [, setReport] = useSessionState<Report | null>("report", null);
   // Same id on every retry, so one student is saved once.
   const [requestId] = useSessionState<string | null>("requestId", crypto.randomUUID?.() ?? null);
+  const [ready, setReady] = useSessionState("ready", false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [token, setToken] = useState("");
   const { data: questions, loading, error: loadError, retry } = useAsync(api.questions);
 
   if (!intake.parent_consent || !intake.school_name) return <Navigate to="/" replace />;
-  if (loading) return <Spinner />;
+  if (loading) return <><Spinner /><p className="text-center">The server may take up to a minute to wake up.</p></>;
   if (!questions) return <ErrorBox message={loadError ?? "No questions found."} onRetry={retry} />;
 
   if (sending) return <Analysing />;
 
+  if (!ready) return (
+    <div className="narrow panel text-center">
+      <h1 className="h3">Before you start</h1>
+      <p><strong>Keep a pen and paper with you.</strong> Some questions test maths, physics, biology and logical reasoning.</p>
+      <p>There are {questions.length} questions. Set aside about 20 minutes, work on your own without a calculator or searching, and choose “I’m not sure” if you don’t know.</p>
+      <button className="btn btn-primary" onClick={() => setReady(true)}>I’m ready</button>
+    </div>
+  );
   const q = questions[Math.min(index, questions.length - 1)];
   const last = index === questions.length - 1;
   const chosen = answers[q.id];
@@ -36,7 +45,7 @@ export default function Assess() {
       const report = await api.assess({ ...intake, target_stream: intake.mode === "decided" ? intake.target_stream : null, answers, request_id: requestId }, token);
       sessionStorage.setItem("report", JSON.stringify(report));
       setReport(report);
-      ["answers", "index", "requestId"].forEach(k => sessionStorage.removeItem(k));
+      ["answers", "index", "requestId", "ready"].forEach(k => sessionStorage.removeItem(k));
       navigate(`/results/${report.assessment_id}`);
     } catch (e) { setError((e as Error).message); setSending(false); setToken(""); } // tokens work only once
   }

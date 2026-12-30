@@ -12,7 +12,7 @@ export interface CareerTrack {
   weekend_micro_experiment: string; fit: number; why_this_fits_you: string;
 }
 export interface Report {
-  assessment_id: string; scores: Record<Stream, number>; top_stream: Stream; runner_up_stream: Stream;
+  assessment_id: string; scores: Record<Stream, number>; top_stream: Stream; close: boolean; runner_up_stream: Stream;
   reasons: string[]; watch_outs: string[];
   roadmaps: Partial<Record<Stream, { subjects: string; exams: string; ai_automates: string; roles_2032: string; summer_plan: string[] }>>;
   alignment: { parent: Stream | null; matches: boolean | null; talking_points: string[] };

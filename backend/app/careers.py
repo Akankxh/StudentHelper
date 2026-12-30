@@ -1,19 +1,8 @@
+from app.questions import INTEREST_TAGS
 """Static 2032+ career tracks. No AI calls. Forecasts are judgement, so review them yearly."""
 
-# Which interest signals each quiz option gives: {question id: {option index: tags}}
-OPTION_TAGS = {
-    "q1": {0: ["data"]},
-    "q3": {0: ["clinical"], 1: ["systems", "data"]},
-    "q4": {0: ["data"], 1: ["systems", "research"]},
-    "q5": {0: ["building", "systems", "data"], 1: ["clinical", "research"]},
-    "q6": {0: ["research", "building"], 1: ["clinical"]},
-    "q8": {0: ["building"], 1: ["clinical"]},
-    "q9": {0: ["building"], 1: ["research"]},
-    "q10": {2: ["data"]},
-    "q11": {0: ["building"]},
-    "q12": {1: ["research", "data"]},
-    "q13": {0: ["clinical", "research"]},
-}
+# Interest signals come from activities rated "Quite a lot" (2) or "Very much" (3).
+OPTION_TAGS = {qid: {2: tags, 3: tags} for qid, tags in INTEREST_TAGS.items()}
 TAG_LABELS = {"systems": "systems thinking", "building": "building things", "clinical": "working with patients",
               "research": "research", "data": "data and numbers"}
 

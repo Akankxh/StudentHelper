@@ -3,9 +3,10 @@ import pytest
 from fastapi.testclient import TestClient
 from app.config import get_settings
 from app.main import create_app
+from app.questions import KINDS
 
 BODY = dict(school_name="Test School", mode="undecided", parent_consent=True,
-            clarity_before=2, answers={f"q{i}": 0 for i in range(1, 14)})
+            clarity_before=2, answers={f"q{i}": 3 if kind == "pcm" else 0 for i, kind in enumerate(KINDS, 1)})
 ADMIN = {"X-Admin-Key": "test-key"}
 
 @pytest.fixture

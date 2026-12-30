@@ -32,6 +32,6 @@ createRoot(document.getElementById("root")!).render(
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </main>
-    <footer className="container pb-4 text-center small d-print-none"><Link to="/privacy">Privacy and your data</Link></footer>
+    <footer className="container pb-4 text-center small d-print-none"><Link to="/privacy">Privacy and your data</Link> · ✦ Powered by AI</footer>
   </BrowserRouter></StrictMode>
 );
