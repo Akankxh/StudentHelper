@@ -5,6 +5,8 @@ import { useAsync, useSessionState } from "../hooks";
 import { ErrorBox, Spinner } from "../components/ui";
 import { emptyIntake } from "./Intake";
 import Analysing from "../components/Analysing";
+import { Flight, Typed } from "../components/Quest";
+import Ship from "../components/Ship";
 import Turnstile, { SITE_KEY } from "../components/Turnstile";
 
 export default function Assess() {
@@ -52,10 +54,10 @@ export default function Assess() {
 
   return (
     <div className="narrow">
-      <p className="mb-1" aria-live="polite">Question {index + 1} of {questions.length}</p>
-      <div className="progress mb-4" aria-hidden="true"><div className="progress-bar" style={{ width: `${((index + 1) / questions.length) * 100}%` }} /></div>
-      <fieldset className="panel">
-        <legend className="h4 mb-3">{q.text}</legend>
+      <Ship answered={questions.filter(item => answers[item.id] !== undefined).length} total={questions.length} />
+      <Flight index={index} total={questions.length} block={q.block} />
+      <fieldset key={q.id} className="panel quest">
+        <legend className="mb-3"><Typed text={q.text} /></legend>
         {q.block === 1 && q.options.length > 4 ? (
           <div key={q.id}>
             <div className="scale">

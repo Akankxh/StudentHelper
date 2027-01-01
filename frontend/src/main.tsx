@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./styles.css";
+import "./theme.css";
+import Sky from "./components/Sky";
 import { api } from "./api";
 import Intake from "./pages/Intake";
 import Assess from "./pages/Assess";
@@ -15,6 +17,7 @@ api.open().catch(() => {});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode><BrowserRouter>
+    <Sky />
     <header className="topbar d-print-none"><div className="container py-3 d-flex justify-content-between align-items-center gap-3">
       <Link to="/" className="brand">
         <img src="/favicon.svg" width="44" height="44" alt="" />
