@@ -18,7 +18,7 @@ export default function Results() {
 
   const { top_stream: top, runner_up_stream: second, scores, alignment } = report;
   const send = (body: object) => api.feedback(report.assessment_id, body).then(() => setError("")).catch((e: Error) => setError(e.message));
-  const share = `My top stream match is ${STREAMS[top]} (${scores[top]}%) on FuturePath. Try it: ${location.origin}/?utm_campaign=whatsapp_share`;
+  const share = `My top stream match is ${STREAMS[top]} (${scores[top]}%) on StreamHelper. Try it: ${location.origin}/?utm_campaign=whatsapp_share`;
   const others = (Object.keys(scores) as Stream[]).filter(s => s !== top && s !== second).sort((a, b) => scores[b] - scores[a]);
 
   const headline = `${name ? `${name}, ` : ""}${scores[top] < 40 ? "neither stream stands out yet"

@@ -84,3 +84,4 @@ h1,h2,legend.h4 { font-weight:800; letter-spacing:-.02em; }
 .scale input + span { display:block; width:2rem; height:2rem; border-radius:50%; background:#fff; border:3px solid #a99be8; }
 .scale input:checked + span { background:#5b36d6; border-color:#5b36d6; box-shadow:0 0 0 6px #ded8f7; }
 .scale input:focus-visible + span { outline:3px solid #1d1445; outline-offset:3px; }
+.hero h1 span { white-space:nowrap; }

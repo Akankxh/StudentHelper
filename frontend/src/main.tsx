@@ -18,7 +18,7 @@ createRoot(document.getElementById("root")!).render(
     <header className="topbar d-print-none"><div className="container py-3 d-flex justify-content-between align-items-center gap-3">
       <Link to="/" className="brand">
         <img src="/favicon.svg" width="44" height="44" alt="" />
-        <span><b>Future<span>Path</span></b><small>Pick your stream for the age of AI</small></span>
+        <span><b>Stream<span>Helper</span></b><small>Pick your stream for the age of AI</small></span>
       </Link>
       <Link to="/" className="btn btn-sun" onClick={() => document.getElementById("start")?.scrollIntoView({ behavior: "smooth" })}>Take the quiz</Link>
     </div></header>

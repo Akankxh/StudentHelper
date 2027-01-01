@@ -43,7 +43,7 @@ export function buildReport(report: Report, headline: string) {
     render();
   }
 
-  text("FuturePath stream report", { size: 11, bold: true, color: BRAND });
+  text("StreamHelper stream report", { size: 11, bold: true, color: BRAND });
   text(headline.charAt(0).toUpperCase() + headline.slice(1), { size: 19, bold: true });
   text(new Date().toLocaleDateString("en-IN", { dateStyle: "long" }), { size: 9, color: MUTED });
   text(report.note, { size: 9, color: MUTED });
@@ -111,10 +111,10 @@ export function buildReport(report: Report, headline: string) {
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p).setFont("helvetica", "normal").setFontSize(8.5).setTextColor(MUTED);
-    doc.text("FuturePath", LEFT, 290);
+    doc.text("StreamHelper", LEFT, 290);
     doc.text(`Page ${p} of ${pages}`, LEFT + WIDTH, 290, { align: "right" });
   }
   return doc;
 }
 
-export const downloadReport = (report: Report, headline: string) => buildReport(report, headline).save("FuturePath-report.pdf");
+export const downloadReport = (report: Report, headline: string) => buildReport(report, headline).save("StreamHelper-report.pdf");
