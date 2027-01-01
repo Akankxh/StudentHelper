@@ -15,8 +15,8 @@ def test_three_tracks_each():
     assert all(len(v) == 3 for v in CAREER_TRACKS.values())
 
 def test_interests_change_the_ranking():
-    builder = rank_tracks("PCM", answers(q1=3, q8=3))
+    builder = rank_tracks("PCM", answers(q1=6, q8=6))
     assert builder[0]["track_name"].startswith("Robotics")
-    carer = rank_tracks("PCB", answers(q2=3, q4=3))
+    carer = rank_tracks("PCB", answers(q2=6, q4=6))
     assert carer[0]["track_name"].startswith("Clinical")
     assert "You’d enjoy" in carer[0]["why_this_fits_you"]

@@ -21,12 +21,21 @@ export default function Results() {
   const share = `My top stream match is ${STREAMS[top]} (${scores[top]}%) on FuturePath. Try it: ${location.origin}/?utm_campaign=whatsapp_share`;
   const others = (Object.keys(scores) as Stream[]).filter(s => s !== top && s !== second).sort((a, b) => scores[b] - scores[a]);
 
+  const headline = `${name ? `${name}, ` : ""}${scores[top] < 40 ? "neither stream stands out yet"
+    : report.close ? "PCM and PCB are very close for you" : `your best fit is ${STREAMS[top]}`}`;
+  async function savePdf() {
+    setError("");
+    try {
+      const { downloadReport } = await import("../report/pdf");
+      downloadReport(report!, headline);
+      send({ pdf_downloaded: true });
+    } catch { setError("The PDF couldn’t be created. Check your connection and try again."); }
+  }
+
   return (
     <article>
       <header className="result-hero">
-      <h1>{name ? `${name}, ` : ""}{scores[top] < 40 ? "neither science stream stands out yet"
-        : report.close ? "PCM and PCB are very close for you"
-        : `your best fit is ${STREAMS[top]}`}</h1>
+      <h1>{headline}</h1>
       <p className="mb-0">{report.note}</p>
       </header>
       <div className="row g-4">
@@ -64,7 +73,7 @@ export default function Results() {
         </div>
         {error && <ErrorBox message={error} />}
         <div className="d-flex flex-wrap gap-2">
-          <button className="btn btn-primary" onClick={() => { send({ pdf_downloaded: true }); window.print(); }}>Save as PDF</button>
+          <button className="btn btn-primary" onClick={savePdf}>Download PDF report</button>
           <a className="btn btn-success" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(share)}`} onClick={() => send({ whatsapp_shared: true })}>Share on WhatsApp</a>
           <Link to="/" className="btn btn-link">Start again</Link>
           <button className={`btn ${confirming ? "btn-danger" : "btn-link text-danger"}`}

@@ -2,8 +2,8 @@
 import re
 from app.agents.schemas import Draft
 
-RECOMMEND = """You are a careful, warm academic counsellor for Indian CBSE Class 10 students
-(about 15 years old) who are choosing between PCM and PCB for Class 11.
+RECOMMEND = """You are a careful, warm academic counsellor for Indian CBSE Class 9 and 10 students
+(about 14 to 15 years old) who are choosing between PCM and PCB for Class 11.
 
 WHY THIS MATTERS
 The student may feel unsure or pressured by family. Help them understand their own answers

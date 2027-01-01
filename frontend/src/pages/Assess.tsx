@@ -10,8 +10,8 @@ import Turnstile, { SITE_KEY } from "../components/Turnstile";
 export default function Assess() {
   const navigate = useNavigate();
   const [intake] = useSessionState("intake", emptyIntake);
-  const [answers, setAnswers] = useSessionState<Record<string, number>>("answers", {});
-  const [index, setIndex] = useSessionState("index", 0);
+  const [answers, setAnswers] = useSessionState<Record<string, number>>("answers-v2", {});
+  const [index, setIndex] = useSessionState("index-v2", 0);
   const [, setReport] = useSessionState<Report | null>("report", null);
   // Same id on every retry, so one student is saved once.
   const [requestId] = useSessionState<string | null>("requestId", crypto.randomUUID?.() ?? null);
@@ -45,7 +45,7 @@ export default function Assess() {
       const report = await api.assess({ ...intake, target_stream: intake.mode === "decided" ? intake.target_stream : null, answers, request_id: requestId }, token);
       sessionStorage.setItem("report", JSON.stringify(report));
       setReport(report);
-      ["answers", "index", "requestId", "ready"].forEach(k => sessionStorage.removeItem(k));
+      ["answers-v2", "index-v2", "requestId", "ready"].forEach(k => sessionStorage.removeItem(k));
       navigate(`/results/${report.assessment_id}`);
     } catch (e) { setError((e as Error).message); setSending(false); setToken(""); } // tokens work only once
   }
@@ -56,11 +56,26 @@ export default function Assess() {
       <div className="progress mb-4" aria-hidden="true"><div className="progress-bar" style={{ width: `${((index + 1) / questions.length) * 100}%` }} /></div>
       <fieldset className="panel">
         <legend className="h4 mb-3">{q.text}</legend>
+        {q.block === 1 && q.options.length > 4 ? (
+          <div key={q.id}>
+            <div className="scale">
+              {q.options.map((option, i) => (
+                <label key={i}>
+                  <input type="radio" className="visually-hidden" name={q.id} checked={chosen === i} onChange={() => setAnswers(a => ({ ...a, [q.id]: i }))} />
+                  <span aria-hidden="true" />
+                  <span className="visually-hidden">{option}</span>
+                </label>))}
+            </div>
+            <div className="d-flex justify-content-between small fw-semibold" aria-hidden="true"><span>Less likely</span><span>Most likely</span></div>
+          </div>
+        ) : (
+          <>
         {q.options.map((option, i) => (
           <div key={`${q.id}-${i}`}>
             <input type="radio" className="btn-check" name={q.id} id={`${q.id}-${i}`} checked={chosen === i} onChange={() => setAnswers(a => ({ ...a, [q.id]: i }))} />
             <label className="btn btn-outline-primary w-100 text-start mb-2 p-3" htmlFor={`${q.id}-${i}`}>{option}</label>
           </div>))}
+          </>)}
       </fieldset>
       {error && <div className="mt-3"><ErrorBox message={error} /></div>}
       {last && SITE_KEY && <Turnstile onToken={setToken} />}

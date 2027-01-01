@@ -42,9 +42,10 @@ export default function Intake() {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" /></svg>
           Powered by AI
         </span>{" "}
-        <span className="pill">For Class 10 CBSE students</span>
-        <h1>Find the science stream that <span>fits you</span></h1>
+        <span className="pill">For Class 9 and 10 CBSE students</span>
+        <h1>Find the stream that <span>fits you</span></h1>
         <p>Compare PCM and PCB with a short quiz, then explore entrance exams, careers in the age of AI and things to try this summer.</p>
+        <p className="small fw-semibold">2 streams available for now: PCM and PCB. More are coming later.</p>
         <div className="stats">
           <div><b>26</b>Questions</div>
           <div><b>2</b>Streams compared</div>

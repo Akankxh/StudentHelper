@@ -1,5 +1,5 @@
 export type Stream = "PCM" | "PCB";
-export const STREAMS: Record<Stream, string> = { PCM: "Science (PCM)", PCB: "Science (PCB)" };
+export const STREAMS: Record<Stream, string> = { PCM: "PCM", PCB: "PCB" };
 export interface Question { id: string; block: number; text: string; options: string[] }
 export interface Intake {
   school_name: string; city: string; mode: "decided" | "undecided";

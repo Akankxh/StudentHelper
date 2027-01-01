@@ -16,7 +16,7 @@ def rank_tracks(stream: str, answers: dict[str, int]) -> list[dict]:
         wanted = set(track["interest_tags"])
         hits = [(len(wanted & set(tags)) * rating, tags, text) for tags, text, rating in signals]
         # Share of the most this track could score, so broad tracks get no head start.
-        best = sum(3 * max(len(wanted & set(x)) for x in options.values()) for options in OPTION_TAGS.values())
+        best = sum(6 * max(len(wanted & set(x)) for x in options.values()) for options in OPTION_TAGS.values())
         matched = sorted((h for h in hits if h[0]), key=lambda h: -h[0])
         fit = round(100 * sum(h[0] for h in matched) / best)
         if matched:

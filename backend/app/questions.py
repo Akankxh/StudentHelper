@@ -4,8 +4,8 @@ DIFFICULTY = {}  # item position -> judged difficulty; recalibrate with pilot da
 _ITEMS = []  # (kind, block, text, [(label, points)], interest tags)
 
 def interest(kind, activity, *tags):
-    levels = ["Not at all", "A little", "Quite a lot", "Very much"]
-    _ITEMS.append((kind, 1, f"How much would you enjoy this: {activity}?", [(t, i) for i, t in enumerate(levels)], list(tags)))
+    levels = [f"{n} of 7 on a scale from less likely (1) to most likely (7)" for n in range(1, 8)]
+    _ITEMS.append((kind, 1, f"How likely are you to enjoy this: {activity}?", [(t, i) for i, t in enumerate(levels)], list(tags)))
 
 def task(kind, difficulty, text, options, answer):  # difficulty: -1 easy, 0 medium, 1+ hard
     choices = [(t, int(i == answer)) for i, t in enumerate(options)] + [("I’m not sure", 0)]
@@ -59,7 +59,7 @@ habit("theory", "You have a long Biology chapter full of new terms and diagrams.
       "I enjoy organising it in my head", "I manage with regular revision", "I struggle to remember it", "I avoid it")
 habit("grit", "You studied hard for a test and scored 45%.",
       "Find exactly what went wrong and change how I study", "Ask for help and try again", "Study longer in the same way", "Lose confidence for a long while")
-habit("grit", "Science in Classes 11–12 with entrance preparation can mean hours of study after school. How does that sound?",
+habit("grit", "Classes 11–12 with entrance preparation can mean hours of study after school. How does that sound?",
       "I can plan for it", "Fine if I like the subjects", "Very hard for me", "I don’t think I can do it")
 
 QUESTIONS = [(block, text, options) for _, block, text, options, _ in _ITEMS]

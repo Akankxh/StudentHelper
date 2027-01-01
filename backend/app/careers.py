@@ -1,8 +1,8 @@
 from app.questions import INTEREST_TAGS
 """Static 2032+ career tracks. No AI calls. Forecasts are judgement, so review them yearly."""
 
-# Interest signals come from activities rated "Quite a lot" (2) or "Very much" (3).
-OPTION_TAGS = {qid: {2: tags, 3: tags} for qid, tags in INTEREST_TAGS.items()}
+# Interest signals come from activities rated 5, 6 or 7 out of 7 (stored as 4, 5, 6).
+OPTION_TAGS = {qid: {4: tags, 5: tags, 6: tags} for qid, tags in INTEREST_TAGS.items()}
 TAG_LABELS = {"systems": "systems thinking", "building": "building things", "clinical": "working with patients",
               "research": "research", "data": "data and numbers"}
 

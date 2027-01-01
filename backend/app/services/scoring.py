@@ -56,7 +56,7 @@ def score(req):
     close = .5 * (1 + math.erf((fit[top] - fit[runner]) / math.sqrt(2 * variance))) < .75
 
     liked = sorted(((req.answers[f"q{i}"], QUESTIONS[i - 1][1].split(": ", 1)[1].rstrip("?"))
-                    for i, kind in enumerate(KINDS, 1) if kind == top.lower() and req.answers[f"q{i}"] >= 2),
+                    for i, kind in enumerate(KINDS, 1) if kind == top.lower() and req.answers[f"q{i}"] >= 4),
                    key=lambda x: -x[0])
     reasons = [f"You’d enjoy {activity}." for _, activity in liked[:2]]
     for domain in ABILITY[top]:
@@ -70,9 +70,9 @@ def score(req):
     if len(ratings) == 1:
         warns.append("You rated every activity the same, so this result is weak. Retake it and compare the activities.")
     if max(p["pcm"], p["pcb"]) < .4:
-        warns.append("Neither science stream matches your interests strongly. Look at commerce and humanities too.")
+        warns.append("Neither PCM nor PCB matches your interests strongly. Look at commerce and humanities too.")
     elif p["other"] >= .66 and p["other"] >= max(p["pcm"], p["pcb"]):
-        warns.append("You also show strong interest outside science. Explore commerce and humanities before choosing.")
+        warns.append("You also show strong interest outside these two streams. Explore commerce and humanities before choosing.")
     if close:
         warns.append("PCM and PCB are too close to call. Try a sample lesson and a small project in each.")
     if p[focus.lower()] >= .66 and skill[focus] < .35:

@@ -6,7 +6,7 @@ from app.main import create_app
 from app.questions import KINDS
 
 BODY = dict(school_name="Test School", mode="undecided", parent_consent=True,
-            clarity_before=2, answers={f"q{i}": 3 if kind == "pcm" else 0 for i, kind in enumerate(KINDS, 1)})
+            clarity_before=2, answers={f"q{i}": 6 if kind == "pcm" else 0 for i, kind in enumerate(KINDS, 1)})
 ADMIN = {"X-Admin-Key": "test-key"}
 
 @pytest.fixture
@@ -23,7 +23,7 @@ def client(monkeypatch):
     get_settings.cache_clear()
 
 def test_full_flow(client):
-    assert len(client.get("/api/questions").json()) == 13
+    assert len(client.get("/api/questions").json()) == 26
     assert client.post("/api/open").status_code == 204
     res = client.post("/api/assess", json=BODY)
     assert res.status_code == 201 and res.json()["top_stream"] == "PCM"
@@ -43,7 +43,7 @@ def test_errors(client):
     assert client.patch("/api/assess/nope/feedback", json={"clarity_after": 3}).status_code == 404
 
 def test_warns_when_neither_science_stream_fits(client):
-    last = {q["id"]: len(q["options"]) - 1 for q in client.get("/api/questions").json()}
+    last = {q["id"]: 0 if q["block"] == 1 else len(q["options"]) - 1 for q in client.get("/api/questions").json()}
     report = client.post("/api/assess", json=BODY | {"answers": last}).json()
     assert any("Neither PCM nor PCB" in w for w in report["watch_outs"])
 
