@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from app.config import get_settings
 from app.main import create_app
-from app.questions import KINDS
+from app.questions import KINDS, QUESTIONS
 
 BODY = dict(school_name="Test School", mode="undecided", parent_consent=True,
             clarity_before=2, answers={f"q{i}": 6 if kind == "pcm" else 0 for i, kind in enumerate(KINDS, 1)})
@@ -71,3 +71,18 @@ def test_large_body_rejected(client):
 def test_captcha_token_required(client):
     client.app.state.turnstile_secret = "secret"
     assert client.post("/api/assess", json=BODY).status_code == 403
+
+def test_clear_interest_beats_lucky_guesses(client):
+    # PCM activities rated 2 points higher than PCB, only the biology questions right.
+    answers = {}
+    for i, q in enumerate(client.get("/api/questions").json(), 1):
+        kind, (_, _, options) = KINDS[i - 1], QUESTIONS[i - 1]
+        if q["block"] == 1:
+            answers[q["id"]] = {"pcm": 5, "pcb": 3}.get(kind, 3)
+        elif q["block"] == 2:
+            key = [points for _, points in options].index(1)
+            answers[q["id"]] = key if kind == "bio" else len(options) - 1
+        else:
+            answers[q["id"]] = {"maths": 3, "theory": 0}.get(kind, 1)
+    report = client.post("/api/assess", json=BODY | {"answers": answers}).json()
+    assert report["top_stream"] == "PCM"

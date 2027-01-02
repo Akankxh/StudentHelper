@@ -12,7 +12,7 @@ def validate(answers):
 DOMAINS = {"quant": "maths", "phys": "physics", "bio": "biology", "logic": "scientific logic"}
 ABILITY = {"PCM": {"quant": .55, "phys": .35, "logic": .10}, "PCB": {"bio": .65, "quant": .10, "phys": .10, "logic": .15}}
 HABITS = {"PCM": ("maths", "grit"), "PCB": ("theory", "grit")}
-INTEREST_SHARE, ABILITY_SHARE, HABIT_SHARE = .50, .35, .15
+INTEREST_SHARE, ABILITY_SHARE, HABIT_SHARE = .65, .25, .10  # interest leads: guesses must not overturn a clear preference
 SLOPE, GUESS, INTEREST_ERROR = 1.4, .25, .10
 GRID = [i / 10 for i in range(-40, 41)]
 
